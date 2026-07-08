@@ -2,6 +2,7 @@
 
 import {
   FC,
+  useEffect,
   useMemo,
 } from 'react';
 import {
@@ -21,7 +22,7 @@ import { TiktokPreview } from '@gitroom/frontend/components/new-launch/providers
 const TikTokSettings: FC<{
   values?: any;
 }> = (props) => {
-  const { watch, register } = useSettings();
+  const { watch, register, setValue } = useSettings();
   const { value } = useIntegration();
   const t = useT();
 
@@ -33,7 +34,17 @@ const TikTokSettings: FC<{
   const brand_organic_toggle = watch('brand_organic_toggle');
   const brand_content_toggle = watch('brand_content_toggle');
   const content_posting_method = watch('content_posting_method');
+  const privacy_level = watch('privacy_level');
   const isUploadMode = content_posting_method === 'UPLOAD';
+
+  // TikTok policy: Branded Content cannot be posted with a private ("Self only")
+  // audience. If the creator turns Branded Content on while "Self only" is
+  // selected, clear the privacy choice so they must pick an allowed audience.
+  useEffect(() => {
+    if (brand_content_toggle && privacy_level === 'SELF_ONLY') {
+      setValue('privacy_level', '', { shouldValidate: true });
+    }
+  }, [brand_content_toggle, privacy_level, setValue]);
 
   const privacyLevel = [
     {
@@ -88,15 +99,29 @@ const TikTokSettings: FC<{
         label={t('label_who_can_see_this_video', 'Who can see this video?')}
         disabled={isUploadMode}
         {...register('privacy_level', {
-          value: 'PUBLIC_TO_EVERYONE',
+          value: '',
         })}
       >
         <option value="">{t('select', 'Select')}</option>
-        {privacyLevel.map((item) => (
-          <option key={item.value} value={item.value}>
-            {item.label}
-          </option>
-        ))}
+        {privacyLevel.map((item) => {
+          const disabledForBranded =
+            brand_content_toggle && item.value === 'SELF_ONLY';
+          return (
+            <option
+              key={item.value}
+              value={item.value}
+              disabled={disabledForBranded}
+            >
+              {item.label}
+              {disabledForBranded
+                ? t(
+                    'not_available_for_branded_content',
+                    ' (not available for branded content)'
+                  )
+                : ''}
+            </option>
+          );
+        })}
       </Select>
       <div className="text-[14px] mt-[10px] mb-[18px] text-balance">
         {t(
@@ -147,7 +172,7 @@ const TikTokSettings: FC<{
           variant="hollow"
           disabled={isUploadMode}
           {...register('comment', {
-            value: true,
+            value: false,
           })}
         />
         <Checkbox
@@ -287,6 +312,12 @@ const TikTokSettings: FC<{
               ) : undefined,
             ].filter((f) => f)}
           </div>
+        )}
+      </div>
+      <div className="text-[14px] mt-[20px] text-balance opacity-80">
+        {t(
+          'after_publishing_processing_note',
+          'After publishing, your content may take several minutes to process and appear on your TikTok profile.'
         )}
       </div>
     </div>
