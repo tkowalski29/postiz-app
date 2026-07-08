@@ -7,13 +7,16 @@ export class TikTokDto {
   @MaxLength(90)
   title: string;
 
-  @IsIn([
-    'PUBLIC_TO_EVERYONE',
-    'MUTUAL_FOLLOW_FRIENDS',
-    'FOLLOWER_OF_CREATOR',
-    'SELF_ONLY',
-  ])
-  @IsString()
+  @IsIn(
+    [
+      'PUBLIC_TO_EVERYONE',
+      'MUTUAL_FOLLOW_FRIENDS',
+      'FOLLOWER_OF_CREATOR',
+      'SELF_ONLY',
+    ],
+    { message: 'Please select who can see your video before publishing.' }
+  )
+  @IsString({ message: 'Please select who can see your video before publishing.' })
   privacy_level:
     | 'PUBLIC_TO_EVERYONE'
     | 'MUTUAL_FOLLOW_FRIENDS'
