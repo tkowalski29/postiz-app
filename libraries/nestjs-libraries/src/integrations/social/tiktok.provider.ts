@@ -364,6 +364,40 @@ export class TiktokProvider extends SocialAbstract implements SocialProvider {
     };
   }
 
+  // Called from the frontend (POST /integrations/function name=creatorInfo).
+  // Returns the latest TikTok Creator Info so the compose UI can follow the
+  // Content Sharing Guidelines (privacy options, disabled interactions,
+  // max duration, whether the creator can currently post).
+  async creatorInfo(accessToken: string) {
+    const { data } = await (
+      await fetch(
+        'https://open.tiktokapis.com/v2/post/publish/creator_info/query/',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json; charset=UTF-8',
+            Authorization: `Bearer ${accessToken}`,
+          },
+        }
+      )
+    ).json();
+
+    const d = data || {};
+    return {
+      nickname: d.creator_nickname,
+      username: d.creator_username,
+      avatarUrl: d.creator_avatar_url,
+      privacyLevelOptions: d.privacy_level_options || [],
+      commentDisabled: !!d.comment_disabled,
+      duetDisabled: !!d.duet_disabled,
+      stitchDisabled: !!d.stitch_disabled,
+      maxVideoPostDurationSec: d.max_video_post_duration_sec ?? null,
+      // If TikTok returns no privacy options the creator cannot post right now
+      // (e.g. too many pending posts) — the UI must block and ask to retry.
+      canPost: (d.privacy_level_options || []).length > 0,
+    };
+  }
+
   private async uploadedVideoSuccess(
     id: string,
     publishId: string,
