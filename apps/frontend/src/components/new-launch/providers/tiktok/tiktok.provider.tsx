@@ -278,33 +278,40 @@ const TikTokSettings: FC<{
         {t('allow_user_to', 'Allow User To:')}
       </div>
       <div className="flex gap-[40px]">
-        <Checkbox
-          label={t('label_comments', 'Comments')}
-          variant="hollow"
-          disabled={commentDisabled}
-          {...register('comment', {
-            value: false,
-          })}
-        />
-        {!isPhoto && (
+        {/* The shared Checkbox has no `disabled` support, so greying + blocking
+            interaction is done on the wrapper (opacity + pointer-events-none). */}
+        <div className={clsx(commentDisabled && 'opacity-40 pointer-events-none')}>
           <Checkbox
+            label={t('label_comments', 'Comments')}
             variant="hollow"
-            label={t('label_duet', 'Duet')}
-            disabled={duetDisabled}
-            {...register('duet', {
+            {...register('comment', {
               value: false,
             })}
           />
+        </div>
+        {!isPhoto && (
+          <div className={clsx(duetDisabled && 'opacity-40 pointer-events-none')}>
+            <Checkbox
+              variant="hollow"
+              label={t('label_duet', 'Duet')}
+              {...register('duet', {
+                value: false,
+              })}
+            />
+          </div>
         )}
         {!isPhoto && (
-          <Checkbox
-            label={t('label_stitch', 'Stitch')}
-            variant="hollow"
-            disabled={stitchDisabled}
-            {...register('stitch', {
-              value: false,
-            })}
-          />
+          <div
+            className={clsx(stitchDisabled && 'opacity-40 pointer-events-none')}
+          >
+            <Checkbox
+              label={t('label_stitch', 'Stitch')}
+              variant="hollow"
+              {...register('stitch', {
+                value: false,
+              })}
+            />
+          </div>
         )}
       </div>
       <hr className="my-[15px] mb-[25px] border-tableBorder" />

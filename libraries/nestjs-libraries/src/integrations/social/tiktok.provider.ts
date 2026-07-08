@@ -369,8 +369,10 @@ export class TiktokProvider extends SocialAbstract implements SocialProvider {
   // Content Sharing Guidelines (privacy options, disabled interactions,
   // max duration, whether the creator can currently post).
   async creatorInfo(accessToken: string) {
+    // Use this.fetch so an expired token (401) throws RefreshToken and the
+    // controller refreshes + retries with a fresh token.
     const { data } = await (
-      await fetch(
+      await this.fetch(
         'https://open.tiktokapis.com/v2/post/publish/creator_info/query/',
         {
           method: 'POST',
@@ -378,7 +380,8 @@ export class TiktokProvider extends SocialAbstract implements SocialProvider {
             'Content-Type': 'application/json; charset=UTF-8',
             Authorization: `Bearer ${accessToken}`,
           },
-        }
+        },
+        'creator-info'
       )
     ).json();
 
